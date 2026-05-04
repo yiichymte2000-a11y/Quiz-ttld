@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập TTLD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f3f4f6; font-family: sans-serif; }
+        .card { max-width: 700px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1 class="text-3xl font-bold mb-6 text-center text-blue-700">Ôn tập TTLD</h1>
+        <div class="mb-4 text-gray-500 text-sm font-semibold" id="progress">Đang tải...</div>
+        
+        <div id="quiz-content">
+            <div class="mb-8 text-xl font-medium text-gray-800" id="question-text"></div>
+            <div class="flex gap-4 mb-6" id="answer-buttons">
+                <button onclick="checkAnswer(true)" class="flex-1 bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-bold transition shadow-md">Đúng</button>
+                <button onclick="checkAnswer(false)" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-3 rounded-lg font-bold transition shadow-md">Sai</button>
+            </div>
+            <div id="feedback-section" class="hidden">
+                <div id="result-badge" class="inline-block px-4 py-1 text-sm font-bold rounded-full mb-4 border"></div>
+                <div id="explanation-text" class="p-4 bg-gray-50 border rounded-lg text-gray-700 mb-6 italic"></div>
+                <button onclick="nextQuestion()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold transition shadow-md">Câu tiếp theo &rarr;</button>
+            </div>
+        </div>
+
+        <div id="final-screen" class="hidden text-center">
+            <div class="text-5xl mb-4">🎯</div>
+            <h2 class="text-2xl font-bold text-green-600 mb-4">Hoàn thành!</h2>
+            <p class="text-gray-600 mb-6">Bạn đã xem hết 114 câu hỏi.</p>
+            <button onclick="resetQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-bold transition shadow-lg">Làm lại (Xáo trộn mới)</button>
+        </div>
+    </div>
+
+    <textarea id="rawData" style="display:none;">
+    1. Người lao động sẽ có vị thế yếu hơn khi tổng số chỗ việc làm trống trong nền kinh tế lớn hơn tổng số người đang có việc làm
+Sai.
+Người lao động sẽ có vị thế yếu hơn khi tổng số chỗ việc làm trống trong nền kinh tế nhỏ hơn tổng số người đang tìm việc làm
+2. Trong hệ thống thị trường, thị trường lao động quan trọng nhất
+Đúng
+thị trường này cung cấp nguồn lực đầu vào quan trọng nhất cho mọi hoạt động sản xuất kinh doanh ( sức lao động) thu nhập từ thị trường này quyết định sức mua trên thị trường hàng hóa, dịch vụ đồng thời gắn liền với các vấn đề chính trị, xã hội và phát triển con người
+3. Cung lao động chỉ bao gồm người đang làm việc
+Sai
+cung lao động thực tế (LLLD) bao gồm người đang có việc làm và cả người thất nghiệp
+4. Tăng dân số tác động đến cung lao động ngay lập tức
+sai
+tăng dân số (sinh thêm con) cần 1 khoảng thời gian để những đứa con này trưởng thành rồi mới có thể gia nhập thị trường LLLD. Do đó không thể tác động ngay lập tức được
+5. Thông tin thị trường lao động không chỉ bao gồm các thông tin định lượng
+đúng
+thông tin thị trường lao động bao gồm định lượng (số liệu tỷ lệ thất nghiệp, tiền lương bình quân, số lượng lao động) và thông tin định tính (mô tả công việc, yêu cầu kỹ năng, thái độ làm việc, xu hướng nghề nghiệp)
+6. Người thất nghiệp không thuộc lực lượng lao động
+Sai
+Vì theo định nghĩa ILO và luật việc làm LLLD bao gồm cả người từ 15 tuổi trở lên đang có việc làm và cả người thất nghiệp
+7. Phân mảng thị trường lao động nghĩa là thị trường lao động được phân thành thị trường lao động chính thức và phi chính thức
+Sai
+Thị trường lao động được phân thành thị trường lao động chính thức và phi chính thức là phân loại thị trường lao động theo khả năng điều chỉnh, không phải phân mảng thị trường lao động
+8. Ed thường nằm trong khoảng từ (-1) đến 1
+Sai
+Ed thường nằm trong khoảng từ 0.6 đến 0.8
+Giá trị tuyệt đối Ed từ 0 đến 1
+9. Di chuyển lao động chỉ làm cung lao động thay đổi về số lượng, cơ cấu
+Sai
+Di chuyển lao động làm cung lao động thay đổi cả về số lượng, cơ cấu và chất lượng lao động.
+10. Cầu lao động là cầu dẫn xuất
+Đúng
+Vì nhu cầu sản xuất là xuất phát từ nhu cầu người tiêu dùng. Nhà sản xuất sẽ căn cứ nhu cầu người tiêu dùng dể tính toán số lượng sản phẩm, từ đó tạo nên nhu cầu lao động
+11. Lao động ngành may mặc trong nước thất nghiệp do tâm lý người dân thích mặc quần áo ngoại được xếp vào hình thức thất nghiệp cơ cấu
+Đúng
+Khi người dân thích mặc qqần áo ngoại, dịch vụ kinh doanh sản phẩm may mặc ngoại nhập tăng, dẫn đến sản phẩm may mặc trong nước khó bán, kéo theo nhu cầu lao động trong ngành may mặc trong nước giảm, gọi là thất nghiệp cơ cấu.
+12. Thông tin thị trường lao động giúp doanh nghiệp đưa ra quyết định về tuyển dụng, tiền lương và thay đổi nghề nghiệp
+Sai
+Thông tin thị trường lao động không giúp doanh nghiệp đưa ra quyết định thay dổi nghề nghiệp, vì đó là quyết định của cá nhân người lao động
+13. Đối tượng sử dụng thông tin thị trường lao động chỉ bao gồm người lao động và người sử dụng lao động
+Sai
+Đối tượng sử dụng thông tin thị trường lao dộng bao gồm người lao động, người sử dụng lao động và các tổ chức, cá nhân khác
+14. Trong điều kiện công nghệ không đổi, cầu lao động và quy mô sản xuất có quan hệ cùng chiều
+Đúng
+Trong điều kiện công nghệ không đổi, khi quy mô sản xuất tăng, dẫn tới nhu cầu về lao động tăng và ngược lại
+15.Nếu giảm giới hạn dưới, giữ nguyên giới hạn trên của độ tuổi lao động thì cung lao động sẽ giảm
+Sai
+Nếu giữ nguyên giới hạn trên, giảm giới hạn dưới, tức là mở rộng giới hạn dưới tuổi lao động sẽ làm tăng số lao động ở cận dưới, cung lao động sẽ tăng
+16.Khi tiền lương tối thiểu tăng thất nghiệp có thể tăng
+Đúng
+Khi tiền lương tối thiểu tăng, làm tăng chi phí đầu vào của sản xuất,người sử dụng lao động có thể thay thế lao động, nhất là lao động phổ thông để tránh giảm chi phí, dẫn tới thất nghiệp có thể tăng
+17.Nội trợ cho chính gia đình là công việc không được gọi là việc làm
+Đúng
+Vì việc làm là hoạt động lao động tạo ra thu nhập và không bị pháp luật ngăn cấm. Vậy nội trợ là công việc không được trả lương, không tạo ra thu nhập nên không được coi là việc làm
+18.Tỷ lệ lao động bán thời gian của nữ giới thường cao hơn nam giới
+Đúng
+Nữ giới thường đảm nhận công việc chăm sóc gia đình và con cái nên thường chọn công việc có thời gian ít hơn và linh hoạt hơn so với nam giới
+19.Sinh viên đi làm có hưởng lương thuộc lực lượng lao động
+Sai
+Nhiệm vụ chính của sinh viên là học tập, vì vậy mặc dù đi làm thêm có hưởng lương, nhưng sinh viên không thuộc lực lượng lao động
+20.Về hưu sớm là chính sách thị trường lao động chủ động
+Sai
+Về hưu sớm là chính sách thị trường lao động thụ động hỗ trợ thu nhập, ổn định về mức sống cho người lao động.
+21.Bảo hiểm thất nghiệp là chính sách thị trường lao động thụ động
+Đúng
+Vì chính sách này hỗ trợ thu nhập, ổn định về mức sống cho người lao động.
+22.Chính sách tạo việc làm là chính sách thị trường lao động chủ động
+Đúng
+Vì chính sách nhằm mục tiêu tạo mở việc làm, tăng thu nhập, điều chỉnh về cầu lao động, nâng cao công bằng xã hội.
+23.Chính sách đào tạo là chính sách thị trường lao động thụ động
+Sai
+Chính sách đào tạo là chính sách thị trường lao động chủ động vì chính sách này nhằm mục tiêu tạo mở việc làm, tăng thu nhập, điều chỉnh về cầu lao động, nâng cao công bằng xã hội.
+24. Tỷ lệ thất nghiệp thanh niên thường cao hơn hơn tỷ lệ thất nghiệp người trưởng thành.
+Đúng
+Thanh niên thường có xu hướng tự nguyện trải qua nhiều đợt thất nghiệp ngắn hạn để tìm kiếm công việc phù hợp, ưu tiên việc học tập, và là đối tượng dễ bị sa thải trước tiên do thiếu kinh nghiệm và thâm niên
+Câu 1. Thị trường lao động là nơi diễn ra sự trao đổi hàng hóa lao động giữa người lao động và người sử dụng lao động thông qua tiền lương
+Đúng
+Giải thích: thị trường lao động là nơi cung lao động (người lao động) và cầu lao động (người sử dụng lao động) gặp nhau, trong đó tiền lương là giá cả của sức lao động
+Câu 2. Tiền lương trên thị trường lao động không chịu tác động của quan hệ cung - cầu lao động
+Sai
+Giải thích: Tiền lương chịu ảnh hưởng trực tiếp của cung và cầu lao động, khi cung lớn hơn cầu thì tiền lương có xu hướng giảm và ngược lại
+Câu 3. Cung lao động là số lượng lao động mà người lao động sẵn sàng và có khả năng cung ứng tại các mức tiền lương khác nhau
+Đúng
+Giải thích: Khái niệm này phản ánh cả yếu tố sẵn sàng làm việc và khả năng làm việc của người lao động ở các mức lương khác nhau
+Câu 4. Cầu lao động chỉ phụ thuộc vào quy mô dân số trong nền kinh tế
+Sai
+Giải thích: Cầu lao động phụ thuộc vào nhu cầu sản xuất của doanh nghiệp, trình độ công nghệ, năng suất lao động và nhiều yếu tố khác, không chỉ riêng quy mô dân số
+Câu 5. Thị trường lao động luôn đạt trạng thái cân bằng hoàn hảo trong thực tế
+Sai
+Giải thích: Trong thực tế, thị trường lao động thường xuyên bị mất cân đối do thông tin không hoàn hảo, can thiệp của Nhà nước và các yếu tố kinh tế - xã hội khác
+Câu 6. Thất nghiệp là tình trạng người trong độ tuổi lao động, có khả năng lao động, có nhu cầu làm việc nhưng không có việc làm
+Đúng
+Giải thích: Đây là định nghĩa cơ bản về thất nghiệp trong giáo trình, nhấn mạnh ba yếu tố: có khả năng, có nhu cầu và không có việc làm
+Câu 7. Thất nghiệp tự nguyện xảy ra khi người lao động không chấp nhận mức lương hiện hành
+Đúng
+Giải thích: Người lao động từ chối làm việc do mức lương không phù hợp với kỳ vong nen được xem là that nghiệp tự nguyện
+Câu 8. Thất nghiệp cơ cấu không liên quan đến sự thay đổi của cơ cấu kinh tế
+Sai
+Giải thích: Thất nghiệp cơ cấu phát sinh do sự thay đổi cơ cấu ngành nghề, công nghệ khiến kỹ năng của người lao động không còn phù hợp
+Câu 9. Thị trường lao động Việt Nam mang tính không đồng nhất cao giữa các vùng và ngành nghề
+Đúng
+Giải thích: Sự khác biệt về trình độ phát triển, cơ hội việc làm và mức lương giữa các vùng, ngành tạo nên tính không đồng nhất rõ rệt
+Câu 10. Lao động có trình độ cao luôn có nguy cơ thất nghiệp cao hơn lao động phố thông
+Sai
+Giải thích: Thông thường lao động có trình độ cao có nhiều cơ hội việc làm hơn, tuy nhiên vẫn có thể xảy ra thất nghiệp nếu không phù hợp với nhu cầu thị trường
+Câu 11. Di chuyển lao động góp phần làm giảm chênh lệch cung - cầu lao động giữa các vùng
+Đúng
+Giải thích: Khi lao động di chuyển từ nơi dư thừa sang nơi thiếu hụt sẽ giúp cân bằng thị trường lao động
+Câu 12. Tiền lương tối thiểu không có ảnh hưởng đến thị trường lao động
+Sai
+Giải thích: Tiền lương tối thiểu do Nhà nước quy định có thể ảnh hưởng đến cung - cầu lao động, đặc biệt là nhóm lao động có thu nhập thấp
+Câu 13. Thị trường lao động phi chính thức là thị trường không chịu sự quản lý của pháp luật
+Sai
+Giải thích: Thị trường phi chính thức vẫn tồn tại trong khuôn khổ pháp luật nhưng mức độ quản lý và tuân thủ thấp hơn so với khu vực chính thức
+Câu 14. Năng suất lao động tăng có thể làm tăng cầu lao động trong dài hạn
+Đúng
+Giải thích: Khi năng suất tăng, doanh nghiệp mở rộng sản xuất, từ đó có thể làm tăng nhu cầu sử dụng lao động
+Câu 15. Thông tin không đầy đủ là một nguyên nhân làm thị trường lao động hoạt động kém hiệu quả
+Đúng
+Giải thích: Khi người lao động và doanh nghiệp không có đủ thông tin, việc kết nối cung - cầu sẽ kém hiệu quả, dẫn đến thất nghiệp hoặc thiếu lao động cục bộ
+Câu 16. Tiền lương thực tế phản ánh đúng sức mua của tiền lương danh nghĩa
+Đúng
+Giải thích: Tiền lương thực tế được điều chỉnh theo mức giá hàng hóa và dịch vụ, do đó phản ánh khả năng tiêu dùng thực sự của người lao động
+Câu 17. Khi giá cả tăng mà tiền lương danh nghĩa không đổi thì tiền lương thực tế tăng
+Sai
+Giải thích: Giá cả tăng làm giảm sức mua của tiền lương danh nghĩa, do đó tiền lương thực tế giảm
+Câu 18. Lao động trẻ thường có mức độ linh hoạt cao hơn trong việc tìm kiếm việc làm
+Đúng
+Giải thích: Lao động trẻ dễ thích nghi, sẵn sàng di chuyển và học hỏi nên linh hoạt hơn trên thị trường lao động
+Câu 19. Cung lao động không bị ảnh hưởng bởi yếu tố văn hóa và xã hội
+Sai
+Giải thích: Các yếu tố như phong tục, quan niệm về nghề nghiệp, vai trò giới tính đều ảnh hưởng đến quyết định tham gia lao động
+Câu 20. Thị trường lao động có thể bị phân đoạn theo ngành nghề, khu vực và trình độ kỹ năng
+Đúng
+Giải thích: Sự khác biệt về yêu cầu công việc và điều kiện làm việc tạo ra các phân đoạn riêng biệt trong thị trường lao động
+Câu 21. Lao động di cư quốc tế không ảnh hưởng đến thị trường lao động trong nước
+Sai
+Giải thích: Di cư lao động quốc tế ảnh hưởng đến cung lao động, tiền lương và cơ cấu nghề nghiệp trong nước
+Câu 22. Tỷ lệ tham gia lực lượng lao động phản ánh số người đang làm việc trong tổng dân số
+Sai
+Giải thích: Chỉ tiêu này bao gồm cả người có việc làm và người thất nghiệp nhưng đang tích cực tìm việc trong độ tuổi lao động
+Câu 23. Việc làm bền vững là việc làm đảm bảo thu nhập ổn định, điều kiện làm việc an toàn và có bảo hiểm xã hội
+Đúng
+Giải thích: Đây là tiêu chí cơ bản của việc làm bền vững theo giáo trình và các chuẩn quốc tế
+Câu 24. Lao động có kỹ năng thấp thường dễ bị thay thế bởi công nghệ
+Đúng
+Giải thích: Công nghệ và tự động hóa thường thay thế các công việc đơn giản, lặp lại mà lao động kỹ năng thấp đảm nhận
+Câu 25. Tăng trưởng kinh tế không có tác động đến việc làm
+Sai
+Giải thích: Tăng trưởng kinh tế thường đi kèm với mở rộng sản xuất, từ đó tạo thêm việc làm cho người lao động
+Câu 26. Chính sách đào tạo nghề có thể làm giảm thất nghiệp cơ cấu
+Đúng
+Giải thích: Đào tạo lại và nâng cao kỹ năng giúp người lao động phù hợp hơn với nhu cầu của thị trường
+Câu 27. Lao động trong khu vực chính thức luôn có thu nhập thấp hơn khu vực phi chính thức
+Sai
+Giải thích: Khu vực chính thức thường có thu nhập ổn định và chế độ tốt hơn, dù một số trường hợp khu vực phi chính thức có thu nhập cao hơn nhưng không bền vững
+Câu 28. Sự phát triển của công nghệ thông tin làm tăng cơ hội việc làm mới
+Đúng
+Giải thích: Công nghệ tạo ra nhiều ngành nghề mới như thương mại điện tử, IT, marketing số
+Câu 29. Thị trường lao động không chịu tác động của chính sách Nhà nước
+Sai
+Giải thích: Các chính sách như tiền lương tối thiểu, bảo hiểm, đào tạo nghề đều tác động trực tiếp đến thị trường lao động
+Câu 30. Lao động nữ thường gặp nhiều rào cản hơn lao động nam trong thị trường lao động
+Đúng
+Giải thích: Các yếu tố như định kiến giới, trách nhiệm gia đình có thể ảnh hưởng đến cơ hội việc làm của lao động nữ
+Câu 31. Thất nghiệp ngắn hạn thường do quá trình chuyển đổi công việc
+Đúng
+Giải thích: Đây là thất nghiệp tạm thời khi người lao động đang tìm kiếm công việc mới phù hợp hơn
+Câu 32. Tiền lương không ảnh hưởng đến quyết định tham gia lao động
+Sai
+Giải thích: Mức lương là yếu tố quan trọng quyết định người lao động có tham gia thị trường lao động hay không
+Câu 33. Doanh nghiệp luôn muốn thuê nhiều lao động bất kể chi phí
+Sai
+Giải thích: Doanh nghiệp cân nhắc giữa chi phí lao động và năng suất để tối ưu hóa lợi nhuận
+Câu 34. Sự mất cân đối cung - cầu lao động có thể dẫn đến thất nghiệp hoặc thiếu lao động
+Đúng
+Giải thích: Nếu cung lớn hơn cầu sẽ gây thất nghiệp, nếu cầu lớn hơn cung sẽ thiếu lao động
+Câu 35. Lao động có trình độ chuyên môn cao không bao giờ bị thất nghiệp
+Sai
+Giải thích: Dù có lợi thế, lao động trình độ cao vẫn có thể thất nghiệp nếu kỹ năng không phù hợp với nhu cầu thị trường
+Câu 36. Tiền lương là yếu tố duy nhất quyết định cung lao động
+Sai
+Giải thích: Ngoài tiền lương, cung lao động còn chịu ảnh hưởng bởi sở thích cá nhân, điều kiện làm việc, trình độ học vấn, yếu tố gia đình và văn hóa xã hội
+Câu 37. Khi tiền lương tăng, người lao động luôn có xu hướng làm việc nhiều hơn
+Sai
+Giải thích: Ở mức lương cao, hiệu ứng thu nhập có thể khiến người lao động giảm giờ làm để nghỉ ngơi nhiều hơn
+Câu 38. Đường cung lao động cá nhân có thể có dạng cong ngược về phía sau
+Đúng
+Giải thích: Khi tiền lương tăng đến một mức nhất định, người lao động ưu tiên thời gian nghỉ ngơi hơn làm việc, làm giảm lượng cung lao động
+Câu 39. Cầu lao động là cầu dẫn xuất từ nhu cầu tiêu dùng hàng hóa và dịch vụ
+Đúng
+Giải thích: Doanh nghiệp thuê lao động để sản xuất hàng hóa, nên cầu lao động phu thuộc vào cầu sản phẩm trên thị trường
+Câu 40. Khi năng suất lao động tăng, chi phí lao động trên một đơn vị sản phẩm giảm
+Đúng
+Giải thích: Năng suất tăng giúp tạo ra nhiều sản phẩm hơn với cùng lượng lao động, làm giảm chi phí tính trên mỗi đơn vị
+Câu 41. Thị trường lao động cạnh tranh hoàn hảo tồn tại phổ biến trong thực tế
+Sai
+Giải thích: Thực tế thị trường lao động thường không hoàn hảo do thông tin bất cân xứng, rào cản di chuyển và sự can thiệp của Nhà nước
+Câu 42. Lao động có kỹ năng chuyên môn cao thường có đường cầu kém co giãn hơn
+Đúng
+Giải thích: Do khó thay thế, nhu cầu đối với lao động kỹ năng cao ít biến động khi tiền lương thay đổi
+Câu 43. Thất nghiệp chu kỳ gắn liền với sự suy thoái kinh tế
+Đúng
+Giải thích: Khi nền kinh tế suy giảm, doanh nghiệp cắt giảm sản xuất và lao động, làm tăng thất nghiệp chu kỳ
+Câu 44. Thất nghiệp tự nhiên bao gồm thất nghiệp cơ cấu và thất nghiệp tạm thời
+Đúng
+Giải thích: Đây là mức thất nghiệp tồn tại ngay cả khi nền kinh tế hoạt động bình thường
+Câu 45. Người không có nhu cầu làm việc vẫn được tính là thất nghiệp
+Sai
+Giải thích: Chỉ những người co nhu cầu và đang tìm việc mới được tính là thất nghiệp
+Câu 46. Chính sách tiền lương tối thiểu có thể làm tăng thất nghiệp nếu đặt quá cao
+Đúng
+Giải thích: Nếu mức lương tối thiểu cao hơn mức cân bằng thị trường, doanh nghiệp có thể giảm nhu cầu tuyển dụng
+Câu 47. Di chuyển lao động luôn diễn ra tự do và không có rào cản
+Sai
+Giải thích: Di chuyển lao động bị hạn chế bởi chi phí, thông tin, trình độ và các yếu tố xã hội
+Câu 48. Thông tin thị trường lao động đầy đủ giúp giảm chi phí tìm việc và tuyển dụng
+Đúng
+Giải thích: Thông tin minh bạch giúp kết nối nhanh hơn giữa người lao động và doanh nghiệp
+Câu 49. Lao động trong khu vực phi chính thức không đóng góp vào nền kinh tế
+Sai
+Giải thích: Khu vực phi chính thức vẫn đóng góp đáng kể vào GDP và tạo việc làm, dù thiếu tính ổn định
+Câu 50. Sự phát triển đô thị hóa làm thay đổi cơ cấu lao động từ nông nghiệp sang công nghiệp và dịch vụ
+Đúng
+Giải thích: Đô thị hóa kéo theo chuyển dịch cơ cấu kinh tế và lao động, giảm tỷ trọng nông nghiệp và tăng công nghiệp, dịch vụ
+Câu 51. Khi tiền lương tang, tổng cung lao động trên thị trường luôn tăng theo quy luật chung
+Sai
+Giải thích: Mặc dù hiệu ứng thay thế làm tăng cung lao động khi tiền lương tăng, nhưng hiệu ứng thu nhập có thể khiến người lao động giảm giờ làm ở mức lương cao, làm cho tổng cung không tăng tuyến tính
+Câu 52. Trong dài hạn, cầu lao động có xu hướng co giãn hơn so với ngắn hạn
+Đúng
+Giải thích: Trong dài hạn, doanh nghiệp có nhiều thời gian để điều chỉnh công nghệ, thay đổi cơ cấu sản xuất nên dễ thay thế lao động hơn
+Câu 53. Nếu chi phí vốn giảm, doanh nghiệp có xu hướng thay thế lao động bằng máy móc
+Đúng
+Giải thích: Khi vốn rẻ hơn, doanh nghiệp sẽ đầu tư công nghệ để giảm chi phí lao động, đặc biệt với lao động giản đơn
+Câu 54. Đường cầu lao động dốc lên vì khi tiền lương tăng doanh nghiệp muốn thuê nhiều lao động hơn
+Sai
+Giải thích: Đường cầu lao động dốc xuống do tiền lương tăng làm chi phí tăng, doanh nghiệp giảm nhu cầu lao động
+Câu 55. Phân biệt đối xử trên thị trường lao động có thể làm giảm hiệu quả phân bổ nguồn lực
+Đúng
+Giải thích: Khi tuyển dụng không dựa trên năng suất mà dựa trên giới tính, độ tuổi ... sẽ làm giảm hiệu quả kinh tế
+Câu 56. Lao động là hàng hóa đặc biệt vì gắn liền với con người và không thể tách rời
+Đúng
+Giải thích: Khác với hàng hóa thông thường, lao động chịu ảnh hưởng của yếu tố tâm lý, xã hội và đạo đức
+Câu 57. Khi thất nghiệp tăng cao, tiền lương có xu hướng tăng
+Sai
+Giải thích: Thất nghiệp cao làm cung lao động vượt cầu, tạo áp lực giảm tiền lương
+Câu 58. Tiền lương hiệu quả (efficiency wage) là mức lương thấp hơn thị trường để giảm chi phí
+Sai
+Giải thích: Tiền lương hiệu quả thường cao hơn mức cân bằng nhằm tăng năng suất và giảm chi phí giám sát
+Câu 59. Lý thuyết vốn nhân lực cho rằng đầu tư vào giáo dục và đào tạo có thể làm tăng thu nhập trong tương lai
+Đúng
+Giải thích: Giáo dục nâng cao kỹ năng, từ đó tăng năng suất và mức lương của người lao động
+Câu 60. Thị trường lao động noi bộ là nơi người lao động được tuyển dụng chủ yếu từ bên ngoài doanh nghiệp
+Sai
+Giai thích: Thị trường lao động nội bộ uu tiên thang tiến và điều chuyển nhân lực trong nội bộ tổ chức
+Câu 61. Công đoàn có thể làm tăng tiền lương nhưng đồng thời làm giảm số lượng việc làm
+Đúng
+Giải thích: Khi công đoàn thương lượng mức lương cao hơn, doanh nghiệp có thể giảm nhu cầu lao động
+Câu 62. Mức lương cân bằng trên thị trường lao động luôn đảm bảo toàn dụng lao động
+Sai
+Giải thích: Vẫn tồn tại thất nghiệp tự nhiên do yếu tố cơ cấu và tạm thời
+Câu 63. Khi cầu về sản phẩm giảm, cầu lao động trong ngành đó cũng giảm theo
+Đúng
+Giải thích: Cầu lao động là cầu dẫn xuất nên phụ thuộc trực tiếp vào cầu sản phẩm
+Câu 64. Người lao động có thể chấp nhận mức lương thấp hơn để đổi lấy điều kiện làm việc tốt hơn
+Đúng
+Giải thích: Đây là sự đánh đổi giữa tiền lương và lợi ích phi tài chính như môi trường làm việc, thời gian linh hoạt
+Câu 65. Thông tin bất cân xứng trên thị trường lao động có thể dẫn đến lựa chọn bất lợi
+Đúng
+Giải thích: Doanh nghiệp khó phân biệt lao động chất lượng cao và thấp, dẫn đến quyết định tuyển dụng kém hiệu quả
+Câu 66. Khi nền kinh tế đạt toàn dụng lao động thì không còn bất kỳ ai thất nghiệp
+Sai
+Giải thích: Toàn dụng lao động vẫn bao gồm thất nghiệp tự nhiên (cơ cấu và tạm thời)
+Câu 67. Di cư lao động từ nông thôn ra thành thị luôn làm giảm thất nghiệp ở thành thị
+Sai
+Giải thích: Di cư ồ ạt có thể làm tăng áp lực việc làm và thất nghiệp ở khu vực thành thị
+Câu 68. Chính sách trợ cấp thất nghiệp có thể làm kéo dài thời gian tìm việc
+Đúng
+Giải thích: Trợ cấp giúp người lao động duy trì cuộc sống nên có thể giảm áp lực tìm việc ngay lập tức
+Câu 69. Lao động có kỹ năng đặc thù ngành thường khó chuyển đổi việc làm hơn
+Đúng
+Giải thích: Kỹ năng chuyên biệt khiến họ khó thích nghi với ngành nghề khác
+Câu 70. Sự phát triển của kinh tế số không ảnh hưởng đến cấu trúc thị trường lao động
+Sai
+Giải thích: Kinh tế số làm thay đổi mạnh mẽ cơ cấu việc làm, tạo ra nghề mới và loại bỏ một số nghề cũ
+Câu 71. Khi chi phí đào tạo lao động cao, doanh nghiệp có xu hướng giữ chân lao động lâu dài hơn
+Đúng
+Giải thích: Chi phí đào tạo lớn khiến doanh nghiệp muốn duy trì lao động để thu hồi chi phí đầu tư, từ đó giảm tỷ lệ thay thế lao động
+Câu 72. Lao động dư thừa trong nông nghiệp không ảnh hưởng đến năng suất chung của nền kinh tế
+Sai
+Giải thích: Lao động dư thừa làm giảm hiệu quả sử dụng nguồn lực và kéo thấp năng suất lao động chung
+Câu 73. Hiện tượng “chảy máu chất xám” có thể làm giảm chất lượng nguồn nhân lực trong nước
+Đúng
+Giải thích: Khi lao động có trình độ cao di cư ra nước ngoài, quốc gia mất đi nguồn nhân lực chất lượng cao
+Câu 74. Mức lương danh nghĩa tăng luôn đồng nghĩa với mức sống của người lao động được cải thiện
+Sai
+Giải thích: Nếu lạm phát tăng nhanh hơn tiền lương danh nghĩa thì mức sống thực tế có thể giảm
+Câu 75. Thị trường lao động có thể bị độc quyền mua (monopsony) khi chỉ có một người sử dụng lao động lớn
+Đúng
+Giải thích: Trong trường hợp này, doanh nghiệp có quyền lực thị trường để quyết định mức lương thấp hơn mức cạnh tranh
+Câu 76. Trong mô hình độc quyền mua lao động, doanh nghiệp phải trả mức lương cao hơn để thuê thêm lao động
+Đúng
+Giải thích: Để thu hút thêm lao động, doanh nghiệp phải tăng lương, nhưng chi phí cận biên lao động tăng nhanh hơn tiền lương
+Câu 77. Phân hóa tiền lương giữa các ngành nghề phản ánh sự khác biệt về năng suất và điều kiện lao động
+Đúng
+Giải thích: Các ngành có năng suất cao, rủi ro lớn hoặc yêu cầu kỹ năng cao thường trả lương cao hơn
+Câu 78. Lao động có trình độ thấp không bị ảnh hưởng bởi toàn cầu hóa
+Sai
+Giải thích: Toàn cầu hóa làm tăng cạnh tranh, đặc biệt ảnh hưởng mạnh đến lao động kỹ năng thấp
+Câu 79. Khi chi phí sinh hoạt ở đô thị tăng, tiền lương có xu hướng điều chỉnh tăng theo trong dài hạn
+Đúng
+Giải thích: Doanh nghiệp phải tăng lương để đảm bảo thu hút và giữ chân lao động
+Câu 80. Chính sách giáo dục không có tác động đến cung lao động trong dài hạn
+Sai
+Giải thích: Giáo dục ảnh hưởng trực tiếp đến số lượng và chất lượng lao động trong tương lai
+Câu 81. Sự không phù hợp giữa đào tạo và nhu cầu thị trường có thể gây thất nghiệp cơ cấu
+Đúng
+Giải thích: Khi kỹ năng không đáp ứng nhu cầu doanh nghiệp, người lao động khó tìm được việc làm phù hợp
+Câu 82. Lao động bán thời gian luôn có năng suất thấp hơn lao động toàn thời gian
+Sai
+Giải thích: Năng suất phụ thuộc vào kỹ năng và điều kiện làm việc, không hoàn toàn do thời gian làm việc
+Câu 83. Khi công nghệ thay thế lao động, tất cả người lao động đều mất việc làm
+Sai
+Giải thích: Công nghệ có thể thay thế một số công việc nhưng cũng tạo ra công việc mới
+Câu 84. Chi phí cơ hội của lao động là thu nhập bị mất đi khi lựa chọn không làm việc
+Đúng
+Giải thích: Đây là giá trị của phương án tốt nhất bị bỏ qua khi quyết định tham gia hay không tham gia lao động
+Câu 85. Tỷ lệ thất nghiệp thấp luôn phản ánh thị trường lao động hoạt động hiệu quả
+Sai
+Giải thích: Tỷ lệ thất nghiệp thấp có thể do nhiều người rời bỏ lực lượng lao động hoặc làm việc trong khu vực phi chính thức
+Câu 86. Sự phát triển của kinh tế gig (việc làm tự do) làm tăng tính linh hoạt của thị trường lao động
+Đúng
+Giải thích: Người lao động có thể làm việc linh hoạt theo thời gian và địa điểm, nhưng đi kèm là thiếu ổn định
+Câu 87. Lao động trong khu vực công luôn có năng suất cao hơn khu vực tư nhân
+Sai
+Giải thích: Năng suất phụ thuộc vào cơ chế quản lý và hiệu quả tổ chức, không phụ thuộc hoàn toàn vào khu vực
+Câu 88. Khi cầu lao động tăng nhanh hơn cung lao động, tiền lương có xu hướng tăng
+Đúng
+Giai thích: Sự thiếu hut lao động khiến doanh nghiệp phải trả lương cao hơn để thu hút nhân lực
+Câu 89. Trình độ chuyên môn càng cao thì mức độ rủi ro thất nghiệp càng bằng 0
+Sai
+Giải thích: Không có nhóm lao động nào hoàn toàn miễn nhiễm với thất nghiệp
+Câu 90. Chính sách phát triển vùng có thể giúp giảm chênh lệch thị trường lao động giữa các khu vực
+Đúng
+Giải thích: Đầu tư vào hạ tầng, giáo dục và việc làm giúp cân bằng cung - cầu lao động giữa các vùng
+    </textarea>
+    <script>
+        let allQuestions = [];
+        let currentIndex = 0;
+
+        function parseData() {
+            const raw = document.getElementById('rawData').value;
+            const lines = raw.split('\n').map(l => l.trim()).filter(l => l);
+            let currentQ = null;
+
+            lines.forEach(line => {
+                if (/^(\d+\.|Câu\s*\d+\.)/i.test(line)) {
+                    if (currentQ) allQuestions.push(currentQ);
+                    currentQ = { question: line, answer: null, explanation: "" };
+                } else if (currentQ && currentQ.answer === null && /^(đúng|sai)/i.test(line)) {
+                    currentQ.answer = line.toLowerCase().includes('đúng');
+                } else if (currentQ && currentQ.answer !== null) {
+                    currentQ.explanation += line + " ";
+                }
+            });
+            if (currentQ) allQuestions.push(currentQ);
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function resetQuiz() {
+            currentIndex = 0;
+            shuffle(allQuestions);
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('quiz-content').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentIndex >= allQuestions.length) {
+                document.getElementById('quiz-content').classList.add('hidden');
+                document.getElementById('final-screen').classList.remove('hidden');
+                document.getElementById('progress').innerText = "Hoàn thành!";
+                return;
+            }
+            const q = allQuestions[currentIndex];
+            document.getElementById('progress').innerText = `Câu hỏi ${currentIndex + 1} / ${allQuestions.length}`;
+            document.getElementById('question-text').innerText = q.question;
+            document.getElementById('answer-buttons').style.display = 'flex';
+            document.getElementById('feedback-section').classList.add('hidden');
+        }
+
+        function checkAnswer(userChoice) {
+            const q = allQuestions[currentIndex];
+            const isCorrect = userChoice === q.answer;
+            document.getElementById('answer-buttons').style.display = 'none';
+            const feedback = document.getElementById('feedback-section');
+            const badge = document.getElementById('result-badge');
+            badge.innerText = isCorrect ? "✓ Chính xác" : "✗ Chưa đúng";
+            badge.className = `inline-block px-4 py-1 text-sm font-bold rounded-full mb-4 border ${isCorrect ? 'bg-green-100 text-green-700 border-green-300' : 'bg-red-100 text-red-700 border-red-300'}`;
+            document.getElementById('explanation-text').innerHTML = `<strong>Đáp án: ${q.answer ? 'Đúng' : 'Sai'}</strong><br>${q.explanation}`;
+            feedback.classList.remove('hidden');
+        }
+
+        function nextQuestion() { currentIndex++; showQuestion(); }
+
+        parseData();
+        resetQuiz();
+    </script>
+</body>
+</html>
